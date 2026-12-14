@@ -12,11 +12,11 @@ export function useAccion() {
       setPendiente(true);
       try {
         const r = await fn();
-        if (!r.ok) toast(r.error);
-        else if (msgOk) toast(msgOk);
+        if (!r.ok) toast(r.error, "error");
+        else if (msgOk) toast(msgOk, "ok");
         return r;
       } catch {
-        toast("Sin conexión. Intenta de nuevo.");
+        toast("Sin conexión. Intenta de nuevo.", "error");
         return { ok: false, error: "red" };
       } finally {
         setPendiente(false);

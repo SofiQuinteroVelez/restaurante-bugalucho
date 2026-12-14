@@ -1,5 +1,7 @@
+import { BookOpen } from "lucide-react";
 import { Suspense } from "react";
 import { Cargando } from "@/components/cargando";
+import { TituloPagina } from "@/components/ui";
 import { getConfig } from "@/lib/datos/config";
 import { getItemsMenu, getMenuDia, getUltimoMenuConOpciones } from "@/lib/datos/menu";
 import { hoy as hoyBogota } from "@/lib/datos/hoy";
@@ -11,7 +13,7 @@ export const metadata = { title: "Menú" };
 export default function Page() {
   return (
     <>
-      <h2 className="my-2 text-xl font-bold">Menú</h2>
+      <TituloPagina icono={BookOpen}>Menú</TituloPagina>
       <Suspense fallback={<Cargando />}>
         <Contenido />
       </Suspense>

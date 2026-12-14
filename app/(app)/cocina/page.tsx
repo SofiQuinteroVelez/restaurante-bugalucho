@@ -1,6 +1,8 @@
+import { ChefHat } from "lucide-react";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Cargando } from "@/components/cargando";
+import { TituloPagina } from "@/components/ui";
 import { getNombresUltimoDia, getStock } from "@/lib/datos/cocina";
 import { hoy } from "@/lib/datos/hoy";
 import { CocinaPanel } from "./cocina-panel";
@@ -10,7 +12,7 @@ export const metadata = { title: "Cocina" };
 export default function Page() {
   return (
     <>
-      <h2 className="my-2 text-xl font-bold">Cocina · carnes de hoy</h2>
+      <TituloPagina icono={ChefHat}>Cocina · carnes de hoy</TituloPagina>
       <AutoRefresh ms={5000} />
       <Suspense fallback={<Cargando />}>
         <Contenido />

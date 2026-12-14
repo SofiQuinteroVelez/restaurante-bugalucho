@@ -5,10 +5,15 @@ export const metadata = { title: "Entrar" };
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-6">
-      <Logo className="mx-auto mb-2 h-auto w-64" priority />
-      <h1 className="mb-6 text-center text-xl font-bold text-pri">Sistema Restaurante</h1>
-      <LoginForm />
+    <main className="flex min-h-dvh items-center justify-center p-5">
+      <div className="w-full max-w-sm">
+        <Logo className="mx-auto mb-6 h-auto w-56" priority />
+        <div className="card p-6">
+          <h1 className="text-center text-xl font-bold">Bugalucho Restaurante</h1>
+          <p className="mt-1 mb-5 text-center text-sm text-mut">Sistema de pedidos · escribe el PIN para entrar</p>
+          <LoginForm />
+        </div>
+      </div>
     </main>
   );
 }

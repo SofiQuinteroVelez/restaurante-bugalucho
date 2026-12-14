@@ -1,151 +1,226 @@
 @import "tailwindcss";
 
-/* Colores del prototipo */
+/* Tokens de diseño: úsalos como clases de Tailwind (bg-pri, text-mut, border-line…). */
 @theme {
-  --color-bg: #f6f4ef;
-  --color-ink: #222;
-  --color-mut: #777;
-  --color-line: #e2ded4;
-  --color-borde: #cfc9bb;
-  --color-pri: #c2410c;
-  --color-pri2: #9a3412;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Superficies y texto */
+  --color-bg: #faf8f5; /* fondo de la app */
+  --color-card: #ffffff;
+  --color-line: #e7e2da; /* bordes de tarjetas y separadores */
+  --color-borde: #a8a29e; /* bordes de campos y botones secundarios */
+  --color-suave: #f3efe9; /* fondos neutros (chips, hover) */
+  --color-ink: #1c1917; /* texto principal */
+  --color-mut: #78716c; /* texto secundario (AA sobre blanco y sobre el fondo) */
+  --color-ink2: #44403c; /* texto sobre fondos suaves */
+
+  /* Primario: verde azulado */
+  --color-pri: #0f766e;
+  --color-pri-hover: #115e59;
+  --color-pri-suave: #ccfbf1;
+
+  /* Acento ámbar: rellenos y cifras grandes; para texto pequeño usar amb */
+  --color-acento: #d97706;
+
+  /* Estados */
   --color-ok: #15803d;
+  --color-ok-suave: #dcfce7;
   --color-amb: #b45309;
+  --color-amb-suave: #fef3c7;
   --color-red: #b91c1c;
+  --color-red-suave: #fee2e2;
+  --color-qr: #1d4ed8;
+  --color-qr-suave: #dbeafe;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 3px rgb(28 25 23 / 0.06);
+
+  --animate-aparecer: aparecer 180ms ease-out;
+  --animate-subir: subir 180ms ease-out;
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes subir {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--color-bg);
   color: var(--color-ink);
+  font-variant-numeric: tabular-nums; /* precios alineados */
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pri);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer components {
+  /* Tarjeta */
   .card {
-    background: #fff;
+    background: var(--color-card);
     border: 1px solid var(--color-line);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px;
+    margin-bottom: 12px;
   }
+
+  /* Campos */
   .lbl {
     display: block;
-    font-size: 13px;
-    color: var(--color-mut);
-    margin: 8px 0 3px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin: 12px 0 6px;
   }
   .inp {
     width: 100%;
     font: inherit;
-    padding: 10px;
-    min-height: 44px;
+    font-size: 16px; /* evita el zoom automático en iPhone */
+    padding: 10px 12px;
+    min-height: 48px;
     border: 1px solid var(--color-borde);
-    border-radius: 8px;
-    background: #fff;
+    border-radius: 10px;
+    background: var(--color-card);
+    color: var(--color-ink);
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .inp::placeholder {
+    color: var(--color-mut);
+  }
+  .inp:focus {
+    outline: none;
+    border-color: var(--color-pri);
+    box-shadow: 0 0 0 3px var(--color-pri-suave);
+  }
+  .inp[aria-invalid="true"] {
+    border-color: var(--color-red);
+  }
+  .inp[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px var(--color-red-suave);
+  }
+  .inp:disabled {
+    background: var(--color-suave);
+  }
+  select.inp {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
   }
   .big-in {
     font-size: 22px;
     font-weight: 700;
   }
+
+  /* Botones: primario, secundario, peligro, fantasma y éxito. Mínimo 44 px de alto. */
   .btn {
     font: inherit;
+    font-size: 15px;
     font-weight: 600;
+    line-height: 1.2;
     border: 1px solid var(--color-borde);
-    background: #fff;
+    background: var(--color-card);
+    color: var(--color-ink);
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 10px 16px;
     min-height: 44px;
+    min-width: 44px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms;
+  }
+  .btn:hover {
+    background: var(--color-suave);
   }
   .btn:disabled {
-    opacity: 0.6;
-    cursor: default;
+    opacity: 0.5;
+    cursor: not-allowed;
   }
-  .btn.primary {
+  .btn-pri {
     background: var(--color-pri);
-    color: #fff;
     border-color: var(--color-pri);
-  }
-  .btn.ok {
-    background: var(--color-ok);
     color: #fff;
+  }
+  .btn-pri:hover {
+    background: var(--color-pri-hover);
+    border-color: var(--color-pri-hover);
+  }
+  .btn-ok {
+    background: var(--color-ok);
     border-color: var(--color-ok);
+    color: #fff;
   }
-  .btn.danger {
+  .btn-ok:hover {
+    background: #166534;
+    border-color: #166534;
+  }
+  .btn-pel {
     color: var(--color-red);
-    border-color: #e6b4b4;
+    border-color: #f0b4b4;
   }
-  .btn.ghost {
+  .btn-pel:hover {
+    background: var(--color-red-suave);
+  }
+  .btn-fan {
     background: transparent;
+    border-color: transparent;
+    color: var(--color-mut);
   }
-  .btn.sm {
-    padding: 6px 10px;
-    font-size: 13px;
-    min-height: 36px;
+  .btn-fan:hover {
+    background: var(--color-suave);
+    color: var(--color-ink);
   }
-  .btn.big {
-    padding: 14px 18px;
+  .btn-lg {
+    min-height: 52px;
+    padding: 12px 20px;
     font-size: 17px;
   }
-  .acts {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: 10px;
+  .btn-icono {
+    padding: 0;
+    width: 44px;
   }
-  .empty {
-    color: var(--color-mut);
-    text-align: center;
-    padding: 24px;
-  }
-  .warn {
-    background: #fef3c7;
-    border: 1px solid #f5d98b;
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 10px;
-    font-size: 14px;
-  }
-  .tot {
-    font-size: 20px;
-    font-weight: 800;
-  }
-  .pill {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 700;
-    background: #eee;
-  }
-  .pill.qr {
-    background: #dbeafe;
-    color: #1e40af;
-  }
-  .pill.ef {
-    background: #dcfce7;
-    color: #166534;
-  }
+
+  /* Filas etiqueta / valor */
   .kv {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    padding: 7px 0;
-    border-bottom: 1px solid #f0ece2;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-line);
   }
-  .kv.hl {
-    font-size: 20px;
-    font-weight: 800;
-    border: 0;
-    background: #fff7ed;
-    border-radius: 8px;
-    padding: 10px;
-    margin-top: 6px;
+  .kv:last-child {
+    border-bottom: 0;
   }
 }
 

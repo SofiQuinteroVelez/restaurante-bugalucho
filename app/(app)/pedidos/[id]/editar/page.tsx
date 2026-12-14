@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { ArrowLeft, ClipboardX } from "lucide-react";
 import { Suspense } from "react";
 import { z } from "zod";
 import { Cargando } from "@/components/cargando";
+import { BotonLink, EstadoVacio } from "@/components/ui";
 import { getContextoPedido } from "@/lib/datos/contexto-pedido";
 import { getPedido } from "@/lib/datos/pedidos";
 import { Armador } from "../../armador";
@@ -21,12 +22,11 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
   const pedido = z.uuid().safeParse(id).success ? await getPedido(id) : null;
   if (!pedido || pedido.estado !== "mesa") {
     return (
-      <div className="card">
-        <p className="mb-3">Este pedido ya no está en mesa.</p>
-        <Link href="/pedidos" className="btn">
+      <EstadoVacio icono={ClipboardX} titulo="Este pedido ya no está en mesa">
+        <BotonLink href="/pedidos" icono={ArrowLeft} className="mt-3">
           Volver a pedidos
-        </Link>
-      </div>
+        </BotonLink>
+      </EstadoVacio>
     );
   }
   const { ctx, stock } = await getContextoPedido(pedido.fecha, pedido);

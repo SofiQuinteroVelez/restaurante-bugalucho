@@ -1,6 +1,9 @@
 "use client";
+import { Coffee, Copy, Plus, Store, Trash2, UtensilsCrossed, X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { useToast } from "@/components/toast";
+import { useConfirmar } from "@/components/confirmar";
+import { Boton, Campo, ErrorCampo, ICONO } from "@/components/ui";
 import { useAccion } from "@/components/use-accion";
 import type { ItemMenu, MenuDia } from "@/lib/datos/menu";
 import type { ListaMenu } from "@/lib/negocio/menu";
@@ -31,84 +34,80 @@ export function MenuEditor({ menu, puedeCopiar, desayunos, adiciones, nombre }: 
   const { run, pendiente } = useAccion();
   return (
     <>
-      <section className="card">
-        <h3 className="mb-1.5 font-bold">Menú del día</h3>
+      <Seccion titulo="Menú del día" icono={UtensilsCrossed}>
         {puedeCopiar && (
-          <button className="btn mb-2" disabled={pendiente} onClick={() => run(copiarMenuUltimoDia, "Menú copiado")}>
+          <Boton icono={Copy} className="mb-1" disabled={pendiente} onClick={() => run(copiarMenuUltimoDia, "Menú copiado")}>
             Copiar del último día
-          </button>
+          </Boton>
         )}
-        <label className="lbl">Sopas de hoy</label>
-        <Chips lista="sopas" valores={menu.sopas} />
-        <label className="lbl mt-3.5">Principios de hoy</label>
-        <Chips lista="principios" valores={menu.principios} />
-        <label className="lbl mt-3.5">Jugos de hoy</label>
-        <Chips lista="jugos" valores={menu.jugos} />
-        <div className="mt-3.5 grid gap-x-3 sm:grid-cols-2">
-          <div>
-            <label className="lbl" htmlFor="precio-alm">
-              Precio del almuerzo
-            </label>
+        <Chips lista="sopas" etiqueta="Sopas de hoy" valores={menu.sopas} />
+        <Chips lista="principios" etiqueta="Principios de hoy" valores={menu.principios} />
+        <Chips lista="jugos" etiqueta="Jugos de hoy" valores={menu.jugos} />
+        <div className="mt-2 grid gap-x-4 sm:grid-cols-3">
+          <Campo etiqueta="Precio del almuerzo" htmlFor="precio-alm">
             <CampoEntero
               id="precio-alm"
               valor={menu.precioAlmuerzo}
               onGuardar={(p) => run(() => guardarPrecioAlmuerzo(p), "Precio actualizado")}
             />
-          </div>
-          <div>
-            <label className="lbl" htmlFor="precio-sin-sopa">
-              Precio del almuerzo sin sopa
-            </label>
+          </Campo>
+          <Campo etiqueta="Precio del almuerzo sin sopa" htmlFor="precio-sin-sopa">
             <CampoEntero
               id="precio-sin-sopa"
               valor={menu.precioSinSopa}
               onGuardar={(p) => run(() => guardarPrecioSinSopa(p), "Precio sin sopa actualizado")}
             />
-          </div>
-          <div>
-            <label className="lbl" htmlFor="recargo-dom">
-              Recargo por domicilio (por almuerzo y desayuno)
-            </label>
+          </Campo>
+          <Campo etiqueta="Recargo por domicilio (por almuerzo y desayuno)" htmlFor="recargo-dom">
             <CampoEntero
               id="recargo-dom"
               valor={menu.recargoDomicilio}
               onGuardar={(r) => run(() => guardarRecargoDomicilio(r), "Recargo actualizado")}
             />
-          </div>
+          </Campo>
         </div>
-        <p className="mt-2 text-[13px] text-mut">
-          Las carnes y su cantidad las pone cocina en la pestaña <b>Cocina</b>.
+        <p className="mt-3 text-sm text-mut">
+          Las carnes y su cantidad las pone cocina en la pestaña <b className="text-ink2">Cocina</b>.
         </p>
-      </section>
+      </Seccion>
 
-      <section className="card">
-        <h3 className="mb-1.5 font-bold">Desayunos (fijos)</h3>
+      <Seccion titulo="Desayunos (fijos)" icono={Coffee}>
         <Filas tipo="desayuno" items={desayunos} />
-      </section>
+      </Seccion>
 
-      <section className="card">
-        <h3 className="mb-1.5 font-bold">Adiciones</h3>
+      <Seccion titulo="Adiciones" icono={Plus}>
         <Filas tipo="adicion" items={adiciones} />
-      </section>
+      </Seccion>
 
-      <section className="card">
-        <h3 className="mb-1.5 font-bold">Restaurante</h3>
-        <label className="lbl" htmlFor="nombre-resto">
-          Nombre (sale en el ticket)
-        </label>
-        <CampoTexto
-          id="nombre-resto"
-          valor={nombre}
-          onGuardar={(n) => run(() => guardarNombre(n), "Nombre guardado")}
-        />
-      </section>
+      <Seccion titulo="Restaurante" icono={Store}>
+        <Campo etiqueta="Nombre (sale en el ticket)" htmlFor="nombre-resto" className="[&_.lbl]:mt-0">
+          <CampoTexto
+            id="nombre-resto"
+            valor={nombre}
+            onGuardar={(n) => run(() => guardarNombre(n), "Nombre guardado")}
+          />
+        </Campo>
+      </Seccion>
     </>
   );
 }
 
-function Chips({ lista, valores }: { lista: ListaMenu; valores: string[] }) {
+function Seccion({ titulo, icono: Icono, children }: { titulo: string; icono: LucideIcon; children: React.ReactNode }) {
+  return (
+    <section className="card">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+        <Icono size={ICONO} className="text-pri" aria-hidden />
+        {titulo}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Chips({ lista, etiqueta, valores }: { lista: ListaMenu; etiqueta: string; valores: string[] }) {
   const { run, pendiente } = useAccion();
   const [nuevo, setNuevo] = useState("");
+  const id = `nueva-${lista}`;
   const agregar = async () => {
     const valor = nuevo.trim();
     if (!valor) return;
@@ -116,28 +115,33 @@ function Chips({ lista, valores }: { lista: ListaMenu; valores: string[] }) {
     if (r.ok) setNuevo("");
   };
   return (
-    <>
-      <div className="flex flex-wrap gap-1.5">
+    <div className="mb-4">
+      <label className="lbl" htmlFor={id}>
+        {etiqueta}
+      </label>
+      <ul className="flex flex-wrap gap-2" aria-label={etiqueta}>
         {valores.length ? (
           valores.map((v) => (
-            <span key={v} className="flex items-center gap-1 rounded-full bg-[#f1ede2] py-1 pr-1 pl-3 text-sm">
+            <li key={v} className="flex min-h-11 items-center gap-0.5 rounded-full border border-line bg-suave pl-4 text-[15px] font-medium text-ink2">
               {v}
               <button
+                type="button"
                 aria-label={`Quitar ${v}`}
-                className="h-8 w-8 rounded-full text-base text-red"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-mut transition-colors duration-150 hover:bg-red-suave hover:text-red disabled:opacity-50"
                 disabled={pendiente}
                 onClick={() => run(() => quitarOpcion({ lista, valor: v }))}
               >
-                ×
+                <X size={18} aria-hidden />
               </button>
-            </span>
+            </li>
           ))
         ) : (
-          <small className="text-mut">Aún no hay opciones</small>
+          <li className="text-sm text-mut">Aún no hay opciones</li>
         )}
-      </div>
-      <div className="mt-1.5 flex gap-2">
+      </ul>
+      <div className="mt-2 flex gap-2">
         <input
+          id={id}
           className="inp flex-1"
           placeholder="Agregar…"
           value={nuevo}
@@ -149,25 +153,27 @@ function Chips({ lista, valores }: { lista: ListaMenu; valores: string[] }) {
             }
           }}
         />
-        <button className="btn" disabled={pendiente} onClick={agregar}>
+        <Boton icono={Plus} disabled={pendiente} onClick={agregar}>
           Agregar
-        </button>
+        </Boton>
       </div>
-    </>
+    </div>
   );
 }
 
 function Filas({ tipo, items }: { tipo: "desayuno" | "adicion"; items: ItemMenu[] }) {
   const { run, pendiente } = useAccion();
-  const toast = useToast();
+  const confirmar = useConfirmar();
   const [nombre, setNombre] = useState("");
   const [precio, setPrecio] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const agregar = async () => {
     const p = leerPesos(precio);
     if (!nombre.trim() || p === null) {
-      toast("Escribe nombre y precio");
+      setError("Escribe nombre y precio");
       return;
     }
+    setError(null);
     const r = await run(() => agregarItem({ tipo, nombre: nombre.trim(), precio: p }));
     if (r.ok) {
       setNombre("");
@@ -180,58 +186,109 @@ function Filas({ tipo, items }: { tipo: "desayuno" | "adicion"; items: ItemMenu[
       agregar();
     }
   };
-  const grid = "mb-1.5 grid grid-cols-[1fr_110px_44px] gap-1.5";
+  const grid = "grid grid-cols-[minmax(0,1fr)_92px_48px] gap-2 sm:grid-cols-[minmax(0,1fr)_140px_48px]";
+  const quitar = async (it: ItemMenu) => {
+    const ok = await confirmar({
+      titulo: `¿Quitar "${it.nombre}" del menú?`,
+      mensaje: "Los pedidos que ya lo tienen no cambian.",
+      confirmar: "Quitar",
+      peligro: true,
+      icono: Trash2,
+    });
+    if (ok) run(() => quitarItem(it.id));
+  };
+  const idN = `nuevo-${tipo}-nombre`;
+  const idP = `nuevo-${tipo}-precio`;
   return (
     <>
-      {items.map((it) => (
-        <div key={it.id} className={tipo === "desayuno" ? "mb-2.5 border-b border-[#f0ece2] pb-1" : undefined}>
-          <div className={grid}>
-            <CampoTexto valor={it.nombre} onGuardar={(n) => run(() => editarItem({ id: it.id, nombre: n }))} />
-            <CampoEntero valor={it.precio} onGuardar={(p) => run(() => editarItem({ id: it.id, precio: p }))} />
-            <button
-              className="btn danger sm"
-              aria-label={`Quitar ${it.nombre}`}
-              disabled={pendiente}
-              onClick={() => {
-                if (confirm("¿Quitar este ítem del menú?")) run(() => quitarItem(it.id));
-              }}
-            >
-              ✕
-            </button>
-          </div>
-          {tipo === "desayuno" && (
-            <label className="mb-1 flex min-h-9 items-center gap-2 text-sm text-mut">
-              <input
-                type="checkbox"
-                className="h-5 w-5"
-                checked={it.llevaCarne}
-                disabled={pendiente}
-                onChange={(e) => run(() => editarItem({ id: it.id, llevaCarne: e.target.checked }))}
-              />
-              Lleva carne (se elige una carne del día por cada unidad)
-            </label>
-          )}
+      {items.length > 0 && (
+        <div className={`${grid} mb-1 text-sm font-semibold text-ink2`} aria-hidden>
+          <span>Nombre</span>
+          <span>Precio</span>
         </div>
-      ))}
-      <div className={grid}>
-        <input
-          className="inp"
-          placeholder="Nombre"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          onKeyDown={alEnter}
-        />
-        <input
-          className="inp"
-          inputMode="numeric"
-          placeholder="Precio"
-          value={precio}
-          onChange={(e) => setPrecio(e.target.value)}
-          onKeyDown={alEnter}
-        />
-        <button className="btn sm" aria-label="Agregar" disabled={pendiente} onClick={agregar}>
-          ＋
-        </button>
+      )}
+      <ul className="divide-y divide-line">
+        {items.map((it) => (
+          <li key={it.id} className="py-2">
+            <div className={grid}>
+              <CampoTexto
+                aria-label={`Nombre de ${it.nombre}`}
+                valor={it.nombre}
+                onGuardar={(n) => run(() => editarItem({ id: it.id, nombre: n }))}
+              />
+              <CampoEntero
+                aria-label={`Precio de ${it.nombre}`}
+                valor={it.precio}
+                onGuardar={(p) => run(() => editarItem({ id: it.id, precio: p }))}
+              />
+              <Boton
+                variante="pel"
+                icono={Trash2}
+                soloIcono
+                className="!min-h-12 !w-12"
+                aria-label={`Quitar ${it.nombre}`}
+                title="Quitar"
+                disabled={pendiente}
+                onClick={() => quitar(it)}
+              />
+            </div>
+            {tipo === "desayuno" && (
+              <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-ink2">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-pri"
+                  checked={it.llevaCarne}
+                  disabled={pendiente}
+                  onChange={(e) => run(() => editarItem({ id: it.id, llevaCarne: e.target.checked }))}
+                />
+                Lleva carne (se elige una carne del día por cada unidad)
+              </label>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 rounded-xl bg-suave p-3">
+        <div className={grid}>
+          <div>
+            <label className="sr-only" htmlFor={idN}>
+              Nombre
+            </label>
+            <input
+              id={idN}
+              className="inp"
+              placeholder="Nombre"
+              value={nombre}
+              aria-invalid={!!error && !nombre.trim()}
+              onChange={(e) => setNombre(e.target.value)}
+              onKeyDown={alEnter}
+            />
+          </div>
+          <div>
+            <label className="sr-only" htmlFor={idP}>
+              Precio
+            </label>
+            <input
+              id={idP}
+              className="inp"
+              inputMode="numeric"
+              placeholder="Precio"
+              value={precio}
+              aria-invalid={!!error && leerPesos(precio) === null}
+              onChange={(e) => setPrecio(e.target.value)}
+              onKeyDown={alEnter}
+            />
+          </div>
+          <Boton
+            variante="pri"
+            icono={Plus}
+            soloIcono
+            className="!min-h-12 !w-12"
+            aria-label={tipo === "desayuno" ? "Agregar desayuno" : "Agregar adición"}
+            disabled={pendiente}
+            onClick={agregar}
+          />
+        </div>
+        {error && <ErrorCampo>{error}</ErrorCampo>}
       </div>
     </>
   );

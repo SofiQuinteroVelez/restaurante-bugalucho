@@ -8,10 +8,10 @@ export function CasillaSemanales({ valor }: { valor: boolean }) {
   const [optimo, setOptimo] = useOptimistic(valor);
   const [pendiente, start] = useTransition();
   return (
-    <label className="my-2 flex items-center gap-2 text-sm">
+    <label className="flex min-h-12 cursor-pointer items-center gap-2.5 py-1 text-sm text-ink2">
       <input
         type="checkbox"
-        className="h-5 w-5"
+        className="h-5 w-5 accent-pri"
         checked={optimo}
         disabled={pendiente}
         onChange={(e) => {
@@ -19,7 +19,7 @@ export function CasillaSemanales({ valor }: { valor: boolean }) {
           start(async () => {
             setOptimo(v);
             const r = await guardarSemanalesEnCierre(v);
-            if (!r.ok) toast(r.error);
+            if (!r.ok) toast(r.error, "error");
           });
         }}
       />

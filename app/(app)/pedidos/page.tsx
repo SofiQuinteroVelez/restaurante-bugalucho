@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { Bike, ClipboardList, Plus, Utensils } from "lucide-react";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { AutoImprimir } from "@/components/boton-imprimir";
 import { Cargando } from "@/components/cargando";
+import { BotonLink, EstadoVacio, TituloPagina, TituloSeccion } from "@/components/ui";
 import { getConfig } from "@/lib/datos/config";
 import { hoy } from "@/lib/datos/hoy";
 import { getPedidosEnMesa } from "@/lib/datos/pedidos";
@@ -14,6 +15,16 @@ export default function Page({ searchParams }: PageProps<"/pedidos">) {
   return (
     <>
       <AutoRefresh ms={5000} />
+      <TituloPagina
+        icono={ClipboardList}
+        acciones={
+          <BotonLink href="/pedidos/nuevo" variante="pri" grande icono={Plus}>
+            Nuevo pedido
+          </BotonLink>
+        }
+      >
+        Pedidos
+      </TituloPagina>
       <Suspense fallback={<Cargando />}>
         <Contenido searchParams={searchParams} />
       </Suspense>
@@ -29,21 +40,22 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/pedidos">
   const domicilios = pedidos.filter((p) => p.tipo === "domicilio");
   return (
     <>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="my-1.5 text-xl font-bold">En mesa ({enMesa.length})</h2>
-        <Link href="/pedidos/nuevo" className="btn primary big">
-          + Nuevo pedido
-        </Link>
+      <TituloSeccion icono={Utensils}>En mesa ({enMesa.length})</TituloSeccion>
+      {!enMesa.length && <EstadoVacio icono={Utensils} titulo="No hay pedidos en mesa" />}
+      <div className="grid items-start gap-x-4 md:grid-cols-2">
+        {enMesa.map((p) => (
+          <PedidoCard key={p.id} p={p} hoy={f} nombre={cfg.nombre} />
+        ))}
       </div>
-      {!enMesa.length && <p className="empty">No hay pedidos en mesa.</p>}
-      {enMesa.map((p) => (
-        <PedidoCard key={p.id} p={p} hoy={f} nombre={cfg.nombre} />
-      ))}
-      <h2 className="mt-5 mb-2 text-xl font-bold">Domicilios ({domicilios.length})</h2>
-      {!domicilios.length && <p className="empty">No hay domicilios pendientes.</p>}
-      {domicilios.map((p) => (
-        <PedidoCard key={p.id} p={p} hoy={f} nombre={cfg.nombre} />
-      ))}
+      <TituloSeccion icono={Bike} className="mt-6">
+        Domicilios ({domicilios.length})
+      </TituloSeccion>
+      {!domicilios.length && <EstadoVacio icono={Bike} titulo="No hay domicilios pendientes" />}
+      <div className="grid items-start gap-x-4 md:grid-cols-2">
+        {domicilios.map((p) => (
+          <PedidoCard key={p.id} p={p} hoy={f} nombre={cfg.nombre} />
+        ))}
+      </div>
       {aImprimir && <AutoImprimir key={aImprimir.id} p={aImprimir} nombre={cfg.nombre} />}
     </>
   );

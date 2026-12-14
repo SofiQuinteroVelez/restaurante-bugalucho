@@ -3,7 +3,12 @@ import { useState } from "react";
 import { leerPesos } from "@/lib/negocio/dinero";
 
 /** Campo de texto que guarda al salir del campo (o con Enter) si cambió. */
-export function CampoTexto({ id, valor, onGuardar }: { id?: string; valor: string; onGuardar: (v: string) => void }) {
+export function CampoTexto({
+  id,
+  valor,
+  onGuardar,
+  ...attrs
+}: { id?: string; valor: string; onGuardar: (v: string) => void } & Omit<React.ComponentProps<"input">, "value" | "onChange">) {
   const [texto, setTexto] = useState(valor);
   const [base, setBase] = useState(valor);
   if (valor !== base) {
@@ -17,6 +22,7 @@ export function CampoTexto({ id, valor, onGuardar }: { id?: string; valor: strin
   };
   return (
     <input
+      {...attrs}
       id={id}
       className="inp"
       value={texto}
@@ -28,7 +34,12 @@ export function CampoTexto({ id, valor, onGuardar }: { id?: string; valor: strin
 }
 
 /** Campo numérico entero (pesos o cantidades) que guarda al salir del campo (o con Enter) si cambió. */
-export function CampoEntero({ id, valor, onGuardar }: { id?: string; valor: number; onGuardar: (v: number) => void }) {
+export function CampoEntero({
+  id,
+  valor,
+  onGuardar,
+  ...attrs
+}: { id?: string; valor: number; onGuardar: (v: number) => void } & Omit<React.ComponentProps<"input">, "value" | "onChange">) {
   const [texto, setTexto] = useState(String(valor));
   const [base, setBase] = useState(valor);
   if (valor !== base) {
@@ -42,6 +53,7 @@ export function CampoEntero({ id, valor, onGuardar }: { id?: string; valor: numb
   };
   return (
     <input
+      {...attrs}
       id={id}
       className="inp"
       inputMode="numeric"
