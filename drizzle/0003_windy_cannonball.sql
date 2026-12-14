@@ -1,0 +1,2 @@
+ALTER TABLE "menu_dia" ADD COLUMN "precio_sin_sopa" integer DEFAULT 16000 NOT NULL;--> statement-breakpoint
+ALTER TABLE "menu_dia" ADD CONSTRAINT "menu_dia_precio_sin_sopa" CHECK ("menu_dia"."precio_sin_sopa" >= 0);

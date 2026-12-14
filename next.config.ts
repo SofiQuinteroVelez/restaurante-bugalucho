@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [{ source: "/", destination: "/pedidos", permanent: false }];
+  },
 };
 
 export default nextConfig;

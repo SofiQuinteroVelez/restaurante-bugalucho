@@ -1,0 +1,1 @@
+ALTER TABLE "pedido_item" ADD COLUMN "recargo_domicilio" integer DEFAULT 0 NOT NULL;
