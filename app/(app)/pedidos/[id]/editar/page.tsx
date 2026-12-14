@@ -5,7 +5,7 @@ import { Cargando } from "@/components/cargando";
 import { BotonLink, EstadoVacio } from "@/components/ui";
 import { getContextoPedido } from "@/lib/datos/contexto-pedido";
 import { getPedido } from "@/lib/datos/pedidos";
-import { Armador } from "../../armador";
+import { FormularioPedido } from "../../formulario-pedido";
 
 export const metadata = { title: "Editar pedido" };
 
@@ -42,7 +42,7 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
     }
   }
   return (
-    <Armador
+    <FormularioPedido
       pedidoId={pedido.id}
       ctx={ctx}
       stock={stock}
