@@ -1,5 +1,5 @@
 "use client";
-import { Coffee, Copy, Plus, Store, Trash2, UtensilsCrossed, X } from "lucide-react";
+import { Coffee, Copy, Plus, Store, Ticket, Trash2, UtensilsCrossed, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useConfirmar } from "@/components/confirmar";
@@ -21,6 +21,7 @@ import {
   quitarItem,
   quitarOpcion,
 } from "./actions";
+import { guardarValoresTiquetera } from "../cuentas/actions";
 
 type Props = {
   menu: MenuDia;
@@ -28,9 +29,10 @@ type Props = {
   desayunos: ItemMenu[];
   adiciones: ItemMenu[];
   nombre: string;
+  tiquetera: { cantidad: number; precio: number };
 };
 
-export function MenuEditor({ menu, puedeCopiar, desayunos, adiciones, nombre }: Props) {
+export function MenuEditor({ menu, puedeCopiar, desayunos, adiciones, nombre, tiquetera }: Props) {
   const { run, pendiente } = useAccion();
   return (
     <>
@@ -77,6 +79,26 @@ export function MenuEditor({ menu, puedeCopiar, desayunos, adiciones, nombre }: 
 
       <Seccion titulo="Adiciones" icono={Plus}>
         <Filas tipo="adicion" items={adiciones} />
+      </Seccion>
+
+      <Seccion titulo="Tiquetera" icono={Ticket}>
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          <Campo etiqueta="Almuerzos por tiquetera" htmlFor="tiq-cant" className="[&_.lbl]:mt-0">
+            <CampoEntero
+              id="tiq-cant"
+              valor={tiquetera.cantidad}
+              onGuardar={(c) => run(() => guardarValoresTiquetera({ cantidad: c, precio: tiquetera.precio }), "Tiquetera actualizada")}
+            />
+          </Campo>
+          <Campo etiqueta="Precio de la tiquetera" htmlFor="tiq-precio" className="[&_.lbl]:mt-0">
+            <CampoEntero
+              id="tiq-precio"
+              valor={tiquetera.precio}
+              onGuardar={(p) => run(() => guardarValoresTiquetera({ cantidad: tiquetera.cantidad, precio: p }), "Tiquetera actualizada")}
+            />
+          </Campo>
+        </div>
+        <p className="mt-3 text-sm text-mut">Son los valores que se proponen al vender; se pueden cambiar en cada venta.</p>
       </Seccion>
 
       <Seccion titulo="Restaurante" icono={Store}>

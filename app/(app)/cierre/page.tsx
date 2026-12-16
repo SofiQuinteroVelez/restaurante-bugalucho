@@ -1,4 +1,4 @@
-import { Banknote, Beef, Bike, Calculator, QrCode, Receipt } from "lucide-react";
+import { Banknote, Beef, Bike, Calculator, QrCode, Receipt, Ticket, Users } from "lucide-react";
 import { Suspense } from "react";
 import { Cargando } from "@/components/cargando";
 import { ImprimirCierre } from "@/components/boton-imprimir";
@@ -28,6 +28,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cierre">[
   const d = await getDatosCierre(f);
   const c = d.cierre;
   const sem = d.semanalesEnCierre;
+  const cu = d.cuentas;
   return (
     <>
       <SelectorFecha fecha={f} />
@@ -46,7 +47,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cierre">[
           tono={c.esperado < 0 ? "peligro" : "ok"}
           grande
         />
-        <Cifra etiqueta={`Total en QR (${c.nQr})`} valor={fmt(c.qr)} icono={QrCode} tono="qr" grande />
+        <Cifra etiqueta="Total en QR" valor={fmt(c.qrTotal)} icono={QrCode} tono="qr" grande />
       </div>
 
       <section className="card py-1">
@@ -54,6 +55,10 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cierre">[
         <div className="kv">
           <span>Ventas en efectivo ({c.nEf})</span>
           <b>{fmt(c.ef)}</b>
+        </div>
+        <div className="kv">
+          <span>Tiqueteras y pagos de cuentas en efectivo</span>
+          <b>{fmt(c.cuentasEf)}</b>
         </div>
         <div className="kv">
           <span>Gastos diarios</span>
@@ -72,6 +77,22 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cierre">[
         <div className="kv text-lg">
           <span className="font-semibold">Efectivo que debe haber</span>
           <b className={c.esperado < 0 ? "text-red" : "text-ok"}>{fmt(c.esperado)}</b>
+        </div>
+      </section>
+
+      <section className="card py-1">
+        <h2 className="sr-only">Cómo se calcula el QR</h2>
+        <div className="kv">
+          <span>Ventas por QR ({c.nQr})</span>
+          <b>{fmt(c.qr)}</b>
+        </div>
+        <div className="kv">
+          <span>Tiqueteras y pagos de cuentas por QR</span>
+          <b>{fmt(c.cuentasQr)}</b>
+        </div>
+        <div className="kv text-lg">
+          <span className="font-semibold">Total en QR</span>
+          <b className="text-qr">{fmt(c.qrTotal)}</b>
         </div>
       </section>
 
@@ -95,6 +116,49 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/cierre">[
           <span className="pl-6">Recargos de domicilio</span>
           <span className="font-semibold">{fmt(d.domicilios.recargos)}</span>
         </div>
+        <div className="kv">
+          <span className="flex items-center gap-2">
+            <Ticket size={20} className="text-mut" aria-hidden />
+            Tiqueteras y pagos de cuentas
+          </span>
+          <b>{fmt(cu.ingresos.total)}</b>
+        </div>
+        <div className="kv text-sm text-ink2">
+          <span className="pl-7">
+            Efectivo {fmt(cu.ingresos.ef)} · QR {fmt(cu.ingresos.qr)}
+          </span>
+          <span>
+            {cu.ingresos.nTiqueteras} tiquetera{cu.ingresos.nTiqueteras === 1 ? "" : "s"} · {cu.ingresos.nPagos} pago
+            {cu.ingresos.nPagos === 1 ? "" : "s"}
+          </span>
+        </div>
+        <div className="kv text-lg">
+          <span className="font-semibold">Total ingresos del día</span>
+          <b className="text-pri-hover">{fmt(c.ingresos)}</b>
+        </div>
+      </section>
+
+      <section className="card py-1">
+        <TituloSeccion icono={Users} className="mt-3">
+          Cuentas del día
+        </TituloSeccion>
+        <div className="kv">
+          <span>Almuerzos de trabajadores</span>
+          <b>{cu.almuerzos.trabajador.n}</b>
+        </div>
+        <div className="kv">
+          <span>Almuerzos de tiquetera</span>
+          <b>{cu.almuerzos.tiquetera.n}</b>
+        </div>
+        <div className="kv">
+          <span>Fiados del día ({cu.almuerzos.fiado.n})</span>
+          <b>{fmt(cu.almuerzos.fiado.valor)}</b>
+        </div>
+        <div className="kv">
+          <span>Deuda total pendiente (todas las cuentas)</span>
+          <b className={cu.deudaTotal > 0 ? "text-red" : ""}>{fmt(cu.deudaTotal)}</b>
+        </div>
+        <p className="pb-3 text-sm text-mut">Los fiados no son ingreso hasta que se pagan.</p>
       </section>
 
       {d.carnes.length > 0 && (

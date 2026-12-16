@@ -15,8 +15,8 @@ export async function getCarnes(fecha: string): Promise<Carne[]> {
 }
 
 /**
- * Stock de las carnes de una fecha, calculado desde los platos del día y los
- * desayunos con carne de pedidos no anulados.
+ * Stock de las carnes de una fecha, calculado desde los platos del día, los desayunos
+ * con carne de pedidos no anulados y los almuerzos de cuentas no anulados.
  */
 export async function getStock(fecha: string, excluirPedidoId?: string): Promise<StockCarne[]> {
   const carnes = await getCarnes(fecha);
@@ -25,7 +25,8 @@ export async function getStock(fecha: string, excluirPedidoId?: string): Promise
   const pl = schema.pedidoPlato;
   const pi = schema.pedidoItem;
   const pe = schema.pedido;
-  const [platos, desayunos] = await Promise.all([
+  const ac = schema.almuerzoCuenta;
+  const [platos, desayunos, cuentas] = await Promise.all([
     db()
       .select({ carneDiaId: pl.carneDiaId, pedidoId: pl.pedidoId, estado: pe.estado })
       .from(pl)
@@ -36,11 +37,17 @@ export async function getStock(fecha: string, excluirPedidoId?: string): Promise
       .from(pi)
       .innerJoin(pe, eq(pe.id, pi.pedidoId))
       .where(inArray(pi.carneDiaId, ids)),
+    // Almuerzos de cuentas (trabajadores, tiquetera y fiado): descuentan igual que los pedidos.
+    db()
+      .select({ carneDiaId: ac.carneDiaId, pedidoId: ac.id, estado: ac.estado, origen: ac.tipo, cant: ac.cantidad })
+      .from(ac)
+      .where(inArray(ac.carneDiaId, ids)),
   ]);
   const usos: UsoCarne[] = [
     ...platos.map((x) => ({ ...x, origen: "plato" as const })),
     // Cada línea de desayuno con carne es una unidad (cant = 1); se respeta cant por seguridad.
     ...desayunos.flatMap(({ cant, ...x }) => Array.from({ length: cant }, () => ({ ...x, origen: "desayuno" as const }))),
+    ...cuentas,
   ];
   return calcularStock(carnes, usos, excluirPedidoId);
 }

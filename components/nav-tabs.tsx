@@ -1,6 +1,6 @@
 "use client";
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Calculator, ChefHat, CircleCheck, ClipboardList, Wallet } from "lucide-react";
+import { BookOpen, Calculator, ChefHat, CircleCheck, ClipboardList, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
@@ -9,6 +9,7 @@ const TABS: { href: string; icono: LucideIcon; nombre: string }[] = [
   { href: "/pedidos", icono: ClipboardList, nombre: "Pedidos" },
   { href: "/pagados", icono: CircleCheck, nombre: "Pagados" },
   { href: "/cocina", icono: ChefHat, nombre: "Cocina" },
+  { href: "/cuentas", icono: Users, nombre: "Cuentas" },
   { href: "/menu", icono: BookOpen, nombre: "Menú" },
   { href: "/gastos", icono: Wallet, nombre: "Gastos" },
   { href: "/cierre", icono: Calculator, nombre: "Cierre" },
@@ -48,12 +49,12 @@ function Navegacion({ ruta, enMesa }: { ruta?: string; enMesa?: number }) {
               key={t.href}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ${
+              className={`relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ${
                 on ? "text-pri" : "text-mut hover:text-ink"
               }`}
             >
               {on && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-pri" aria-hidden />}
-              <span className={`flex h-8 w-12 items-center justify-center rounded-full ${on ? "bg-pri-suave" : ""}`}>
+              <span className={`flex h-8 w-11 items-center justify-center rounded-full ${on ? "bg-pri-suave" : ""}`}>
                 <t.icono size={24} strokeWidth={on ? 2.25 : 2} aria-hidden />
               </span>
               {t.nombre}

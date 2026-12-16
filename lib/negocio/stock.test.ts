@@ -23,8 +23,8 @@ describe("stock de carnes", () => {
   it("quedan = inicial − platos vendidos", () => {
     const s = calcularStock(carnes, [plato("pollo", "a"), plato("pollo", "b", "pagado"), plato("res", "b", "pagado")]);
     expect(s).toEqual([
-      { id: "pollo", nombre: "Pollo", inicial: 10, vendidas: 2, vendidasPlatos: 2, vendidasDesayunos: 0, quedan: 8 },
-      { id: "res", nombre: "Res", inicial: 3, vendidas: 1, vendidasPlatos: 1, vendidasDesayunos: 0, quedan: 2 },
+      { id: "pollo", nombre: "Pollo", inicial: 10, vendidas: 2, vendidasPlatos: 2, vendidasDesayunos: 0, vendidasTrabajador: 0, vendidasTiquetera: 0, vendidasFiado: 0, quedan: 8 },
+      { id: "res", nombre: "Res", inicial: 3, vendidas: 1, vendidasPlatos: 1, vendidasDesayunos: 0, vendidasTrabajador: 0, vendidasTiquetera: 0, vendidasFiado: 0, quedan: 2 },
     ]);
   });
 

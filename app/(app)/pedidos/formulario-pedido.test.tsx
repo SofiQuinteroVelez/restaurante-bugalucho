@@ -26,7 +26,7 @@ const ctx: Contexto = {
   ],
 };
 const stock: StockCarne[] = [
-  { id: "pollo", nombre: "Pollo", inicial: 20, vendidas: 0, vendidasPlatos: 0, vendidasDesayunos: 0, quedan: 20 },
+  { id: "pollo", nombre: "Pollo", inicial: 20, vendidas: 0, vendidasPlatos: 0, vendidasDesayunos: 0, vendidasTrabajador: 0, vendidasTiquetera: 0, vendidasFiado: 0, quedan: 20 },
 ];
 // Lo mismo que manda la página de Nuevo pedido.
 const nuevo = (): Borrador => ({

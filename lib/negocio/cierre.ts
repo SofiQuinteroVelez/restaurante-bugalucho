@@ -38,21 +38,43 @@ export function totalesGastos(gastos: { monto: number; tipo: TipoGasto }[]): { g
   return { gD, gS, total: gD + gS };
 }
 
-export type Cierre = Ventas & { gD: number; gS: number; gastos: number; esperado: number };
+export type Cierre = Ventas & {
+  gD: number;
+  gS: number;
+  gastos: number;
+  cuentasEf: number; // tiqueteras y pagos de cuentas en efectivo
+  cuentasQr: number; // tiqueteras y pagos de cuentas por QR
+  esperado: number; // efectivo que debe haber
+  qrTotal: number; // QR de pedidos + QR de cuentas
+  ingresos: number; // total ventas de pedidos + tiqueteras y pagos de cuentas
+};
 
 /**
- * Efectivo que debe haber = ventas en efectivo − gastos diarios
- * − gastos semanales (solo si `semanalesEnCierre`).
+ * Efectivo que debe haber = ventas en efectivo de pedidos + efectivo de tiqueteras y pagos de cuentas
+ * − gastos diarios − gastos semanales (solo si `semanalesEnCierre`).
+ * Total en QR = QR de pedidos + QR de tiqueteras y pagos de cuentas.
+ * Los almuerzos fiados no son ingreso hasta que se pagan; los de trabajadores y tiquetera, nunca.
  */
 export function calcularCierre(
   pagados: { total: number; metodoPago: MetodoPago | null }[],
   gastosDelDia: { monto: number; tipo: TipoGasto }[],
   semanalesEnCierre: boolean,
+  cuentas: { ef: number; qr: number } = { ef: 0, qr: 0 },
 ): Cierre {
   const v = resumenVentas(pagados);
   const { gD, gS } = totalesGastos(gastosDelDia);
   const gastos = gD + (semanalesEnCierre ? gS : 0);
-  return { ...v, gD, gS, gastos, esperado: v.ef - gastos };
+  return {
+    ...v,
+    gD,
+    gS,
+    gastos,
+    cuentasEf: cuentas.ef,
+    cuentasQr: cuentas.qr,
+    esperado: v.ef + cuentas.ef - gastos,
+    qrTotal: v.qr + cuentas.qr,
+    ingresos: v.total + cuentas.ef + cuentas.qr,
+  };
 }
 
 export type Domicilios = { n: number; total: number; recargos: number };

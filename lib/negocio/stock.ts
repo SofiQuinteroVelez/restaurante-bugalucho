@@ -1,22 +1,31 @@
-// Stock de carnes: quedan = inicial − (platos + desayunos con carne) de pedidos no anulados.
-// Se calcula siempre desde los pedidos, nunca con un contador manual.
+// Stock de carnes: quedan = inicial − (platos + desayunos con carne + almuerzos de cuentas),
+// contando solo registros no anulados. Se calcula siempre desde los registros, nunca con un contador manual.
 
 export type EstadoPedido = "mesa" | "pagado" | "anulado";
 
 export type Carne = { id: string; nombre: string; inicial: number };
 
-/** Un uso de carne ya guardado: un plato del día o una unidad de desayuno con carne. */
+export type OrigenCarne = "plato" | "desayuno" | "trabajador" | "tiquetera" | "fiado";
+
+/**
+ * Un uso de carne ya guardado: un plato del día, una unidad de desayuno con carne
+ * o un almuerzo de cuentas (trabajador, tiquetera o fiado). `pedidoId` es el id del registro.
+ */
 export type UsoCarne = {
   carneDiaId: string | null;
   pedidoId: string;
-  estado: EstadoPedido;
-  origen: "plato" | "desayuno";
+  estado: EstadoPedido | "activo";
+  origen: OrigenCarne;
+  cant?: number; // unidades (por defecto 1)
 };
 
 export type StockCarne = Carne & {
   vendidas: number;
   vendidasPlatos: number;
   vendidasDesayunos: number;
+  vendidasTrabajador: number;
+  vendidasTiquetera: number;
+  vendidasFiado: number;
   quedan: number;
 };
 
@@ -26,25 +35,52 @@ export type StockCarne = Carne & {
  * para que sus propias líneas no cuenten dos veces.
  */
 export function calcularStock(carnes: Carne[], usos: UsoCarne[], excluirPedidoId?: string): StockCarne[] {
-  const platos = new Map<string, number>();
-  const desayunos = new Map<string, number>();
+  const por: Record<OrigenCarne, Map<string, number>> = {
+    plato: new Map(),
+    desayuno: new Map(),
+    trabajador: new Map(),
+    tiquetera: new Map(),
+    fiado: new Map(),
+  };
   for (const u of usos) {
     if (!u.carneDiaId || u.estado === "anulado" || u.pedidoId === excluirPedidoId) continue;
-    const m = u.origen === "desayuno" ? desayunos : platos;
-    m.set(u.carneDiaId, (m.get(u.carneDiaId) ?? 0) + 1);
+    const m = por[u.origen];
+    m.set(u.carneDiaId, (m.get(u.carneDiaId) ?? 0) + (u.cant ?? 1));
   }
   return carnes.map((c) => {
-    const vendidasPlatos = platos.get(c.id) ?? 0;
-    const vendidasDesayunos = desayunos.get(c.id) ?? 0;
-    const vendidas = vendidasPlatos + vendidasDesayunos;
-    return { ...c, vendidas, vendidasPlatos, vendidasDesayunos, quedan: c.inicial - vendidas };
+    const n = (o: OrigenCarne) => por[o].get(c.id) ?? 0;
+    const s = {
+      vendidasPlatos: n("plato"),
+      vendidasDesayunos: n("desayuno"),
+      vendidasTrabajador: n("trabajador"),
+      vendidasTiquetera: n("tiquetera"),
+      vendidasFiado: n("fiado"),
+    };
+    const vendidas =
+      s.vendidasPlatos + s.vendidasDesayunos + s.vendidasTrabajador + s.vendidasTiquetera + s.vendidasFiado;
+    return { ...c, vendidas, ...s, quedan: c.inicial - vendidas };
   });
 }
 
-/** "5 vendidas (4 en platos, 1 en desayunos)"; sin desayunos: "5 vendidas". */
-export function textoVendidas(s: Pick<StockCarne, "vendidas" | "vendidasPlatos" | "vendidasDesayunos">): string {
+type Vendidas = Pick<StockCarne, "vendidas" | "vendidasPlatos" | "vendidasDesayunos"> &
+  Partial<Pick<StockCarne, "vendidasTrabajador" | "vendidasTiquetera" | "vendidasFiado">>;
+
+/**
+ * Vendidas con su desglose por origen:
+ * "8 vendidas (4 en platos, 1 en desayunos, 2 de trabajadores, 1 de tiquetera)".
+ * Solo con platos: "5 vendidas".
+ */
+export function textoVendidas(s: Vendidas): string {
   const base = `${s.vendidas} vendida${s.vendidas === 1 ? "" : "s"}`;
-  return s.vendidasDesayunos ? `${base} (${s.vendidasPlatos} en platos, ${s.vendidasDesayunos} en desayunos)` : base;
+  const otros = [
+    [s.vendidasDesayunos, "en desayunos"],
+    [s.vendidasTrabajador ?? 0, "de trabajadores"],
+    [s.vendidasTiquetera ?? 0, "de tiquetera"],
+    [s.vendidasFiado ?? 0, "fiados"],
+  ] as const;
+  if (!otros.some(([n]) => n > 0)) return base;
+  const partes = [`${s.vendidasPlatos} en platos`, ...otros.filter(([n]) => n > 0).map(([n, txt]) => `${n} ${txt}`)];
+  return `${base} (${partes.join(", ")})`;
 }
 
 /** Color del número grande en Cocina. */

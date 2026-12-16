@@ -36,6 +36,7 @@ async function Contenido() {
       desayunos={items.filter((i) => i.tipo === "desayuno")}
       adiciones={items.filter((i) => i.tipo === "adicion")}
       nombre={cfg.nombre}
+      tiquetera={{ cantidad: cfg.tiqueteraCantidad, precio: cfg.tiqueteraPrecio }}
     />
   );
 }

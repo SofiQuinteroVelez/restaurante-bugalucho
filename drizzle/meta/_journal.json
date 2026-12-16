@@ -43,6 +43,13 @@
       "when": 1797222835341,
       "tag": "0005_harsh_madame_masque",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797364331041,
+      "tag": "0006_good_thena",
+      "breakpoints": true
     }
   ]
 }

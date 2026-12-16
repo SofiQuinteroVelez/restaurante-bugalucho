@@ -1,4 +1,6 @@
 import type { DatosCierre } from "@/lib/datos/cierre";
+import type { CuentaPersona } from "@/lib/datos/cuentas";
+import { NOMBRE_TIPO } from "@/lib/negocio/cuentas";
 import type { Pedido } from "@/lib/datos/pedidos";
 import { fmt } from "@/lib/negocio/dinero";
 
@@ -104,13 +106,78 @@ export function TicketCierre({ d }: { d: DatosCierre }) {
       </div>
       <div className="r big">
         <span>TOTAL QR</span>
-        <span>{fmt(c.qr)}</span>
+        <span>{fmt(c.qrTotal)}</span>
       </div>
       <hr />
       <div className="r">
         <span>Total ventas</span>
         <span>{fmt(c.total)}</span>
       </div>
+    </>
+  );
+}
+
+/** Estado de cuenta de una persona (movimientos ya filtrados por fechas). */
+export function TicketEstadoCuenta({
+  nombre,
+  cuenta,
+  movimientos,
+  desde,
+  hasta,
+}: {
+  nombre: string;
+  cuenta: CuentaPersona;
+  movimientos: CuentaPersona["movimientos"];
+  desde: string;
+  hasta: string;
+}) {
+  const p = cuenta.persona;
+  return (
+    <>
+      <h3>{nombre}</h3>
+      <div>ESTADO DE CUENTA</div>
+      <div className="big">{p.nombre}</div>
+      <div>{NOMBRE_TIPO[p.tipo]}</div>
+      <div>
+        {desde === hasta ? desde : `${desde || "inicio"} a ${hasta || "hoy"}`}
+      </div>
+      <hr />
+      {movimientos.map((m) => (
+        <div key={m.id}>
+          <div className="r">
+            <span>
+              {m.fecha} {m.hora}
+            </span>
+            {m.monto !== null && <span>{fmt(m.monto)}</span>}
+          </div>
+          <div>
+            {m.estado === "anulado" ? "ANULADO - " : ""}
+            {m.descripcion}
+          </div>
+          <div>{m.detalle}</div>
+          {p.tipo === "fiado" && <div className="r"><span>Saldo</span><span>{fmt(m.saldoDeuda)}</span></div>}
+          {p.tipo === "tiquetera" && <div className="r"><span>Quedan</span><span>{m.saldoAlmuerzos}</span></div>}
+          <hr />
+        </div>
+      ))}
+      {!movimientos.length && (
+        <>
+          <div>Sin movimientos</div>
+          <hr />
+        </>
+      )}
+      {p.tipo === "fiado" && (
+        <div className="r big">
+          <span>{cuenta.deuda < 0 ? "A FAVOR" : "DEBE"}</span>
+          <span>{fmt(Math.abs(cuenta.deuda))}</span>
+        </div>
+      )}
+      {p.tipo === "tiquetera" && (
+        <div className="r big">
+          <span>QUEDAN</span>
+          <span>{cuenta.restantes}</span>
+        </div>
+      )}
     </>
   );
 }
